@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ 顔タイプ診断 ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-1: #ffe4ec;
+    --pink-2: #ffc8dd;
+    --pink-3: #ff8fab;
+    --pink-4: #ff5d8f;
+    --peach: #ffd6a5;
+    --lavender: #cdb4db;
+    --mint: #bde0fe;
+    --cream: #fff5e1;
+    --ink: #4a3651;
+    --ink-soft: #7d6987;
+    --white: #ffffff;
+    --shadow-soft: 0 10px 30px rgba(255, 143, 171, 0.25);
+    --shadow-pop: 0 6px 0 rgba(255, 93, 143, 0.3);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, #ffe4ec 0%, #fce4ff 35%, #e0f2ff 70%, #fff5e1 100%);
+    background-size: 400% 400%;
+    animation: bgShift 20s ease infinite;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  @keyframes bgShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* 浮遊する装飾要素 */
+  .floating-deco {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0.7;
+    animation: floatDeco 8s ease-in-out infinite;
+    z-index: 0;
+  }
+  .floating-deco svg { display: block; }
+
+  .deco-1 { top: 8%;  left: 6%;  animation-delay: 0s;   }
+  .deco-2 { top: 15%; right: 8%; animation-delay: 1.5s; }
+  .deco-3 { bottom: 12%; left: 10%; animation-delay: 3s; }
+  .deco-4 { bottom: 20%; right: 6%; animation-delay: 4.5s; }
+  .deco-5 { top: 50%; left: 3%;  animation-delay: 2s; }
+  .deco-6 { top: 60%; right: 4%; animation-delay: 5s; }
+
+  @keyframes floatDeco {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-25px) rotate(8deg); }
+    66% { transform: translateY(15px) rotate(-5deg); }
+  }
+
+  /* メインカード */
+  .container {
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 32px;
+    box-shadow: var(--shadow-soft), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+    padding: 36px 28px 32px;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(255, 200, 221, 0.4), transparent 50%);
+    pointer-events: none;
+  }
+
+  /* タイトル */
+  .title-area {
+    text-align: center;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .title-mini {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--pink-3);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 30px;
+    color: var(--ink);
+    line-height: 1.3;
+    background: linear-gradient(135deg, var(--pink-4) 0%, var(--lavender) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  /* プログレスバー */
+  .progress-wrap {
+    margin: 24px 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 8px;
+    background: rgba(255, 200, 221, 0.4);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink-3), var(--lavender), var(--mint));
+    background-size: 200% 100%;
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+  .progress-text {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 12px;
+    color: var(--pink-3);
+    white-space: nowrap;
+  }
+
+  /* 質問カード */
+  .question-card {
+    display: none;
+    animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .question-card.active { display: block; }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateX(40px) scale(0.95); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .question-emoji {
+    font-size: 38px;
+    text-align: center;
+    margin-bottom: 6px;
+    display: inline-block;
+    animation: emojiBounce 1.5s ease-in-out infinite;
+  }
+  .emoji-wrap { text-align: center; }
+
+  @keyframes emojiBounce {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+
+  .question-title {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 22px;
+    text-align: center;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .question-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+  }
+
+  /* オプションボタン */
+  .options {
+    display: grid;
+    
+  }
+
+  .option {
+    background: rgba(255, 255, 255, 0.7);
+    border: 2px solid rgba(255, 200, 221, 0.6);
+    border-radius: 18px;
+    padding: 16px 18px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--pink-2), var(--lavender));
+    opacity: 0;
+    transition: opacity 0.25s;
+    z-index: 0;
+  }
+
+  .option:hover {
+    transform: translateY(-3px);
+    border-color: var(--pink-3);
+    box-shadow: 0 8px 20px rgba(255, 143, 171, 0.25);
+  }
+  .option:hover::before { opacity: 0.15; }
+
+  .option.selected {
+    background: linear-gradient(135deg, var(--pink-3), var(--pink-4));
+    border-color: var(--pink-4);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-pop);
+    animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.04) translateY(-4px); }
+    100% { transform: scale(1) translateY(-2px); }
+  }
+.option-label { z-index: 1; position: relative; }
+
+  /* ナビゲーションボタン */
+  .nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn {
+    font-family: 'Mochiy Pop One', sans-serif;
+    border: none;
+    cursor: pointer;
+    padding: 14px 20px;
+    border-radius: 16px;
+    font-size: 15px;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    flex: 1;
+  }
+
+  .btn-back {
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink-soft);
+    border: 2px solid rgba(205, 180, 219, 0.4);
+    flex: 0 0 auto;
+    padding: 14px 18px;
+  }
+  .btn-back:hover {
+    background: white;
+    color: var(--ink);
+    transform: translateX(-2px);
+  }
+  .btn-back:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--pink-3), var(--pink-4));
+    color: white;
+    box-shadow: var(--shadow-pop);
+  }
+  .btn-next:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 rgba(255, 93, 143, 0.3);
+  }
+  .btn-next:active { transform: translateY(0); }
+  .btn-next:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: var(--shadow-pop);
+  }
+
+  /* スタート画面 */
+  .start-screen {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .start-screen.hidden { display: none; }
+
+  .mascot {
+    width: 140px;
+    height: 140px;
+    margin: 8px auto 18px;
+    animation: mascotFloat 3s ease-in-out infinite;
+  }
+  @keyframes mascotFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-12px) rotate(2deg); }
+  }
+
+  .start-text {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin: 14px 0 24px;
+    line-height: 1.7;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--pink-3), var(--pink-4));
+    color: white;
+    font-family: 'Mochiy Pop One', sans-serif;
+    border: none;
+    padding: 16px 40px;
+    border-radius: 999px;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: var(--shadow-pop);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    letter-spacing: 0.05em;
+  }
+  .btn-start:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 10px 0 rgba(255, 93, 143, 0.35);
+  }
+  .btn-start:active { transform: translateY(-1px) scale(1); }
+
+  .quiz-section { display: none; }
+  .quiz-section.active { display: block; }
+
+  /* 結果画面 */
+  .result-screen {
+    display: none;
+    text-align: center;
+    padding: 8px 0;
+    animation: resultIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .result-screen.active { display: block; }
+
+  @keyframes resultIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .result-label {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 13px;
+    color: var(--pink-3);
+    letter-spacing: 0.25em;
+    margin-bottom: 14px;
+  }
+
+  .result-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--pink-2), var(--lavender), var(--mint));
+    background-size: 200% 200%;
+    animation: gradientMove 4s ease infinite;
+    padding: 28px 36px;
+    border-radius: 28px;
+    box-shadow: var(--shadow-soft);
+    margin: 10px 0;
+    position: relative;
+  }
+  @keyframes gradientMove {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .result-name {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 36px;
+    color: white;
+    text-shadow: 0 4px 20px rgba(255, 93, 143, 0.4);
+    line-height: 1.2;
+  }
+
+  .result-sub {
+    font-size: 13px;
+    color: white;
+    opacity: 0.95;
+    margin-top: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .result-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+    margin: 22px 14px;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.6);
+    padding: 16px 18px;
+    border-radius: 16px;
+    border-left: 4px solid var(--pink-3);
+  }
+
+  .result-meta {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0 4px;
+    flex-wrap: wrap;
+  }
+  .meta-tag {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--pink-4);
+    border: 1.5px solid var(--pink-2);
+  }
+
+  /* 紙吹雪 */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+  }
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    opacity: 0;
+  }
+  @keyframes confettiFall {
+    0% {
+      opacity: 1;
+      transform: translateY(-20vh) rotate(0deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(110vh) rotate(720deg) scale(0.5);
+    }
+  }
+
+  /* キラキラ */
+  .sparkle {
+    position: absolute;
+    color: white;
+    pointer-events: none;
+    animation: sparkleFloat 1.5s ease-out forwards;
+  }
+  @keyframes sparkleFloat {
+    0% { opacity: 0; transform: translate(0, 0) scale(0); }
+    50% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1.2); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 24px; }
+    .container { padding: 28px 22px 26px; border-radius: 28px; }
+    .question-title { font-size: 19px; }
+    .result-name { font-size: 30px; }
+    .floating-deco { transform: scale(0.7); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 浮遊する装飾 -->
+  <div class="floating-deco deco-1">
+    <svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 6 L24 16 L34 18 L26 25 L28 35 L20 30 L12 35 L14 25 L6 18 L16 16 Z" fill="#ffd6a5" stroke="#ff8fab" stroke-width="1.5"/></svg>
+  </div>
+  <div class="floating-deco deco-2">
+    <svg width="35" height="35" viewBox="0 0 35 35"><path d="M17.5 6 C13 6 10 9 10 13 C10 19 17.5 27 17.5 27 C17.5 27 25 19 25 13 C25 9 22 6 17.5 6 Z" fill="#ff8fab"/></svg>
+  </div>
+  <div class="floating-deco deco-3">
+    <svg width="45" height="45" viewBox="0 0 45 45"><circle cx="22.5" cy="22.5" r="14" fill="#cdb4db"/><circle cx="18" cy="20" r="2" fill="white"/><circle cx="27" cy="20" r="2" fill="white"/><path d="M16 27 Q22.5 31 29 27" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  </div>
+  <div class="floating-deco deco-4">
+    <svg width="38" height="38" viewBox="0 0 38 38"><path d="M19 4 L22 14 L32 14 L24 20 L27 30 L19 24 L11 30 L14 20 L6 14 L16 14 Z" fill="#bde0fe" stroke="#ff8fab" stroke-width="1.2"/></svg>
+  </div>
+  <div class="floating-deco deco-5">
+    <svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 5 C12 5 10 7 10 10 C10 15 15 22 15 22 C15 22 20 15 20 10 C20 7 18 5 15 5 Z" fill="#ffc8dd"/></svg>
+  </div>
+  <div class="floating-deco deco-6">
+    <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#fff5e1" stroke="#ffd6a5" stroke-width="2"/><circle cx="13" cy="14" r="1.5" fill="#7d6987"/><circle cx="19" cy="14" r="1.5" fill="#7d6987"/><path d="M12 19 Q16 22 20 19" stroke="#7d6987" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+  </div>
+
+  <div class="container">
+    <!-- スタート画面 -->
+    <div class="start-screen" id="startScreen">
+      <div class="title-area">
+        <div class="title-mini">F A C E ・ T Y P E ・ Q U I Z</div>
+        <h1>あなたの<br>顔タイプ診断 ✨</h1>
+      </div>
+
+      <svg class="mascot" viewBox="0 0 140 140">
+        <!-- ほっぺ -->
+        <circle cx="70" cy="70" r="55" fill="#ffe4ec"/>
+        <circle cx="70" cy="70" r="50" fill="#ffd6e8" opacity="0.5"/>
+        <!-- 髪 -->
+        <path d="M30 60 Q35 25 70 25 Q105 25 110 60 Q108 50 95 48 Q88 42 70 42 Q52 42 45 48 Q32 50 30 60 Z" fill="#7d6987"/>
+        <!-- ほっぺた -->
+        <ellipse cx="48" cy="80" rx="8" ry="5" fill="#ff8fab" opacity="0.5"/>
+        <ellipse cx="92" cy="80" rx="8" ry="5" fill="#ff8fab" opacity="0.5"/>
+        <!-- 目 -->
+        <path d="M52 70 Q56 76 60 70" stroke="#4a3651" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M80 70 Q84 76 88 70" stroke="#4a3651" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- 口 -->
+        <path d="M64 88 Q70 94 76 88" stroke="#ff5d8f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- リボン -->
+        <path d="M60 30 L70 38 L80 30 L75 42 L65 42 Z" fill="#ff8fab"/>
+        <circle cx="70" cy="38" r="3" fill="#ff5d8f"/>
+        <!-- キラキラ -->
+        <text x="22" y="42" font-size="14" fill="#ffd6a5">✦</text>
+        <text x="110" y="48" font-size="12" fill="#cdb4db">✧</text>
+        <text x="115" y="100" font-size="14" fill="#ff8fab">✦</text>
+      </svg>
+
+      <p class="start-text">
+        12個のかんたんな質問で<br>
+        あなたにぴったりな顔タイプを診断します🎀
+      </p>
+      <button class="btn-start" onclick="startQuiz()">スタート ▸</button>
+    </div>
+
+    <!-- クイズ -->
+    <div class="quiz-section" id="quizSection">
+      <div class="title-area">
+        <div class="title-mini">F A C E ・ T Y P E ・ Q U I Z</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text" id="progressText">1 / 12</div>
+      </div>
+
+      <div id="questionContainer"></div>
+
+      <div class="nav">
+        <button class="btn btn-back" id="btnBack" onclick="prevQuestion()">◂ 戻る</button>
+        <button class="btn btn-next" id="btnNext" onclick="nextQuestion()" disabled>次へ ▸</button>
+      </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div class="result-screen" id="resultScreen">
+      <div class="result-label">✦ Y O U R ・ T Y P E ✦</div>
+      <div class="result-badge">
+        <div class="result-name" id="resultName">-</div>
+        <div class="result-sub" id="resultSub">- type -</div>
+      </div>
+      <div class="result-meta" id="resultMeta"></div>
+      <div id="celebExamples" style="margin:18px 0; line-height:2;"></div>
+      <div class="result-desc" id="resultDesc">
+</div>
+<button class="btn-start" onclick="showMakeupPage()" style="margin-top:8px;">あなたに似合うメイクとNGメイクをみる💄</button>
+<button class="btn-start" onclick="restart()" style="margin-top: 8px;">もう一度診断 ✨</button>
+</div>
+
+<div class="result-screen" id="makeupScreen">
+<div class="result-label">✦ MAKE UP GUIDE ✦</div>
+<div id="makeupContent"></div>
+<button class="btn-start" onclick="backToResult()">← 結果へ戻る</button>
+</div>
+
+  </div>
+
+  <div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+  // ========================================
+  // 質問データ
+  // ========================================
+  const questions = [
+    {
+      name: 'contour', emoji: '👤', title: '輪郭は?', hint: '顔の形を選んでね',
+      options: [
+        { v: 'oval',     label: '卵型'},
+        { v: 'round',    label: '丸型'},
+        { v: 'long',     label: '面長'},
+        { v: 'base',     label: 'ベース型'},
+        { v: 'triangle', label: '逆三角形'},
+      ]
+    },
+    {
+      name: 'eyelid', emoji: '👁️', title: 'まぶたは?', hint: 'まぶたのタイプを教えて',
+      options: [
+        { v: 'single', label: '一重'},
+        { v: 'inner',  label: '奥二重'},
+        { v: 'double', label: '二重'},
+      ]
+    },
+    {
+      name: 'eyeSize', emoji: '👀', title: '目の大きさは?', hint: '自分の目のサイズ感は?',
+      options: [
+        { v: 'small',  label: '小さい'},
+        { v: 'normal', label: '普通'},
+        { v: 'big',    label: '大きい'},
+      ]
+    },
+    {
+      name: 'eyeShape', emoji: '😊', title: '目の形は?', hint: '目尻はどんな感じ?',
+      options: [
+        { v: 'up',     label: 'つり目'},
+        { v: 'down',   label: 'タレ目'},
+        { v: 'normal', label: '普通'},
+      ]
+    },
+    {
+      name: 'eyeDistance', emoji: '↔️', title: '目の距離は?', hint: '両目の間隔はどう?',
+      options: [
+        { v: 'close',  label: '近い'},
+        { v: 'normal', label: '普通'},
+        { v: 'far',    label: '離れている'},
+      ]
+    },
+    {
+      name: 'noseSize', emoji: '👃', title: '鼻の大きさは?', hint: 'お鼻のサイズ感',
+      options: [
+        { v: 'small',  label: '小さい'},
+        { v: 'normal', label: '普通'},
+        { v: 'big',    label: '大きい'},
+      ]
+    },
+    {
+      name: 'noseHeight', emoji: '⏫', title: '鼻の高さは?', hint: '横顔のお鼻の高さ',
+      options: [
+        { v: 'low',    label: '低い'},
+        { v: 'normal', label: '普通'},
+        { v: 'high',   label: '高い'},
+      ]
+    },
+    {
+      name: 'lip', emoji: '💋', title: '唇は?', hint: '唇の厚みは?',
+      options: [
+        { v: 'thin',   label: '薄い'},
+        { v: 'normal', label: '普通'},
+        { v: 'thick',  label: '厚い'},
+      ]
+    },
+    {
+      name: 'mouth', emoji: '👄', title: '口の大きさは?', hint: 'お口のサイズ',
+      options: [
+        { v: 'small',  label: '小さい'},
+        { v: 'normal', label: '普通'},
+        { v: 'big',    label: '大きい'},
+      ]
+    },
+    {
+      name: 'impression', emoji: '🌸', title: '人からの印象は?', hint: 'よく言われる印象を選んで',
+      options: [
+        { v: 'natural',  label: 'ナチュラル', icon: '🌿' },
+        { v: 'gorgeous', label: '華やか',     icon: '💎' },
+      ]
+    },
+    {
+      name: 'vibe', emoji: '🍃', title: '雰囲気は?', hint: 'まとう空気感は?',
+      options: [
+        { v: 'soft',  label: 'やわらかい', icon: '☁️' },
+        { v: 'sharp', label: 'シャープ',   icon: '⚡' },
+      ]
+    },
+    {
+      name: 'final', emoji: '🎀', title: '準備OK!', hint: '結果を見る準備ができたよ',
+      options: [
+        { v: 'go', label: '結果を見る!', icon: '✨' },
+      ]
+    }
+  ];
+
+  // 芸能人例
+
+const typeExamples = {
+  'キュート':['橋本環奈','Sana（TWICE）','Ayaka（NiziU）','永野芽郁'],
+  'アクティブキュート':['今田美桜','浜辺美波','Yuna（ITZY）','Hanni（NewJeans）'],
+  'フレッシュ':['広瀬すず','川口春奈','Minji（NewJeans）','Sakura（LE SSERAFIM）'],
+  'クールカジュアル':['Ryujin（ITZY）','小松菜奈','Jeongyeon（TWICE）','剛力彩芽'],
+  'ソフトエレガント':['綾瀬はるか','新木優子','Jisoo（BLACKPINK）','Miyeon（(G)I-DLE）'],
+  'フェミニン':['石原さとみ','白石麻衣','Mina（TWICE）','Sullyoon（NMIXX）'],
+  'エレガント':['北川景子','Jennie（BLACKPINK）','Karina（aespa）','Wonyoung（IVE）'],
+  'クール':['天海祐希','冨永愛','Yeji（ITZY）','菜々緒']
+};
+
+
+// 結果タイプの説明
+  const typeDescriptions = {
+    'キュート':           { sub: 'Cute Type',           desc: '甘くて可愛らしい印象の顔タイプ💕  ふんわりとしたパステルカラーやリボン、フリル系のアイテムが似合います。',                tags: ['💗 子供顔', '🌸 曲線', '🌿 ナチュラル'] },
+    'アクティブキュート': { sub: 'Active Cute Type',    desc: '元気で華やかなキュート系💖 鮮やかな色やトレンドアイテム、キラッと目を引くデザインがハマります。',                                tags: ['💗 子供顔', '🌸 曲線', '💎 華やか'] },
+    'フレッシュ':         { sub: 'Fresh Type',          desc: '爽やかで親しみやすい印象✨ シンプルでカジュアルなスタイル、ナチュラルカラーがしっくり来るタイプです。',                            tags: ['💗 子供顔', '⚡ 直線', '☁️ ソフト'] },
+    'クールカジュアル':   { sub: 'Cool Casual Type',    desc: 'スタイリッシュでカジュアル✦ ボーイッシュなアイテムや、メンズライクなテイストもおしゃれに着こなせます。',                            tags: ['💗 子供顔', '⚡ 直線', '⚡ シャープ'] },
+    'ソフトエレガント':   { sub: 'Soft Elegant Type',   desc: '上品で優しい大人の印象🌷 ベージュやピンクベージュなど、やわらかで洗練されたスタイルがマッチします。',                              tags: ['🌹 大人顔', '🌸 曲線', '🌿 ナチュラル'] },
+    'フェミニン':         { sub: 'Feminine Type',       desc: '色っぽさと華やかさを持つタイプ💎 とろみ素材やドレープ、リッチな質感のアイテムで魅力が際立ちます。',                                  tags: ['🌹 大人顔', '🌸 曲線', '💎 華やか'] },
+    'クール':             { sub: 'Cool Type',           desc: 'シャープで知的な印象⚡ モノトーンやハードな素材、洗練されたミニマルスタイルがクールに決まります。',                                  tags: ['🌹 大人顔', '⚡ 直線', '⚡ シャープ'] },
+    'エレガント':         { sub: 'Elegant Type',        desc: '気品ある大人の魅力✨ 上質な素材、流れるようなラインのワンピースや、深みのあるカラーが似合います。',                                  tags: ['🌹 大人顔', '⚡ 直線', '💎 華やか'] },
+  };
+
+  // ========================================
+  // 状態管理
+  // ========================================
+  let currentIdx = 0;
+  const answers = {};
+
+  // ========================================
+  // クイズスタート
+  // ========================================
+  function startQuiz() {
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('quizSection').classList.add('active');
+    renderQuestion();
+  }
+
+  // ========================================
+  // 質問の描画
+  // ========================================
+  function renderQuestion() {
+    const q = questions[currentIdx];
+    const container = document.getElementById('questionContainer');
+
+    let optionsHTML = q.options.map(opt => `
+      <button type="button" class="option ${answers[q.name] === opt.v ? 'selected' : ''}"
+              data-value="${opt.v}" data-name="${q.name}"
+              onclick="selectOption(this, event)">
+        <span class="option-label">${opt.label}</span>
+      </button>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="question-card active">
+        <div class="emoji-wrap"><div class="question-emoji">${q.emoji}</div></div>
+        <h2 class="question-title">${q.title}</h2>
+        <p class="question-hint">${q.hint}</p>
+        <div class="options">${optionsHTML}</div>
+      </div>
+    `;
+
+    // プログレス
+    const progress = ((currentIdx) / (questions.length - 1)) * 100;
+    document.getElementById('progressFill').style.width = progress + '%';
+    document.getElementById('progressText').textContent = (currentIdx + 1) + ' / ' + questions.length;
+
+    // ボタンの状態
+    document.getElementById('btnBack').disabled = currentIdx === 0;
+    const isLast = currentIdx === questions.length - 1;
+    const btnNext = document.getElementById('btnNext');
+    btnNext.textContent = isLast ? '診断する 🎀' : '次へ ▸';
+    btnNext.disabled = !answers[q.name];
+  }
+
+  // ========================================
+  // オプション選択
+  // ========================================
+  function selectOption(el, event) {
+    const name = el.dataset.name;
+    const value = el.dataset.value;
+    answers[name] = value;
+
+    // 選択状態の更新
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+
+    // キラキラエフェクト
+    spawnSparkles(event.clientX, event.clientY);
+
+    // 次へボタン有効化
+    document.getElementById('btnNext').disabled = false;
+
+    // 自動進行(最後の質問以外)
+    if (currentIdx < questions.length - 1) {
+      setTimeout(() => nextQuestion(), 350);
+    }
+  }
+
+  // ========================================
+  // ナビゲーション
+  // ========================================
+  function nextQuestion() {
+    if (currentIdx === questions.length - 1) {
+      showResult();
+      return;
+    }
+    if (currentIdx < questions.length - 1) {
+      currentIdx++;
+      renderQuestion();
+    }
+  }
+
+  function prevQuestion() {
+    if (currentIdx > 0) {
+      currentIdx--;
+      renderQuestion();
+    }
+  }
+
+  // ========================================
+  // 結果計算(元のロジックを保持)
+  // ========================================
+  function calcResult() {
+    let child = 0, adult = 0, straight = 0, curve = 0;
+    const a = answers;
+
+    if (a.contour === 'oval')     { adult += 1; curve += 1; }
+    if (a.contour === 'round')    { child += 2; curve += 1; }
+    if (a.contour === 'long')     { adult += 2; straight += 1; }
+    if (a.contour === 'base')     { straight += 2; }
+    if (a.contour === 'triangle') { adult += 1; straight += 2; }
+
+    if (a.eyelid === 'single') { straight += 2; }
+    if (a.eyelid === 'inner')  { straight += 1; curve += 1; }
+    if (a.eyelid === 'double') { curve += 2; }
+
+    if (a.eyeSize === 'small') { adult += 2; straight += 1; }
+    if (a.eyeSize === 'big')   { child += 2; curve += 1; }
+
+    if (a.eyeShape === 'up')   { adult += 1; straight += 2; }
+    if (a.eyeShape === 'down') { child += 1; curve += 2; }
+
+    if (a.eyeDistance === 'close') { adult += 2; }
+    if (a.eyeDistance === 'far')   { child += 2; }
+
+    if (a.noseSize === 'small') { child += 1; }
+    if (a.noseSize === 'big')   { adult += 2; }
+
+    if (a.noseHeight === 'low')  { child += 1; }
+    if (a.noseHeight === 'high') { adult += 2; straight += 1; }
+
+    if (a.lip === 'thin')  { adult += 1; straight += 2; }
+    if (a.lip === 'thick') { child += 1; curve += 2; }
+
+    if (a.mouth === 'small') { child += 1; }
+    if (a.mouth === 'big')   { adult += 1; }
+
+    const typeFace = (child > adult) ? '子供顔' : '大人顔';
+    const typeLine = (curve > straight) ? '曲線' : '直線';
+
+    let result = '';
+    if (typeFace === '子供顔' && typeLine === '曲線') {
+      result = (a.impression === 'natural') ? 'キュート' : 'アクティブキュート';
+    } else if (typeFace === '子供顔' && typeLine === '直線') {
+      result = (a.vibe === 'soft') ? 'フレッシュ' : 'クールカジュアル';
+    } else if (typeFace === '大人顔' && typeLine === '曲線') {
+      result = (a.impression === 'natural') ? 'ソフトエレガント' : 'フェミニン';
+    } else if (typeFace === '大人顔' && typeLine === '直線') {
+      result = (a.vibe === 'sharp' && a.impression === 'natural') ? 'クール' : 'エレガント';
+    }
+    return result;
+  }
+
+  // ========================================
+  // 結果表示
+  // ========================================
+  function showResult() {
+    const result = calcResult();
+    const info = typeDescriptions[result] || { sub: '', desc: '', tags: [] };
+
+    document.getElementById('quizSection').classList.remove('active');
+    const screen = document.getElementById('resultScreen');
+    screen.classList.add('active');
+
+    document.getElementById('resultName').textContent = result;
+    document.getElementById('resultSub').textContent = info.sub;
+    document.getElementById('resultDesc').textContent = info.desc;
+    document.getElementById('resultMeta').innerHTML =
+      info.tags.map(t => `<span class="meta-tag">${t}</span>`).join('');
+
+    document.getElementById('celebExamples').innerHTML =
+      '<h3 style="margin-bottom:10px;">代表芸能人</h3>' +
+      (typeExamples[result] || []).map(name =>
+        `<span class="meta-tag" style="margin:4px;display:inline-block;">${name}</span>`
+      ).join('');
+
+    // 紙吹雪!
+    launchConfetti();
+  }
+
+  // ========================================
+  // リスタート
+  // ========================================
+  function restart() {
+    currentIdx = 0;
+    Object.keys(answers).forEach(k => delete answers[k]);
+    document.getElementById('resultScreen').classList.remove('active');
+    document.getElementById('startScreen').classList.remove('hidden');
+  }
+
+  // ========================================
+  // 紙吹雪エフェクト
+  // ========================================
+  function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    const colors = ['#ff8fab', '#ffd6a5', '#cdb4db', '#bde0fe', '#ffc8dd', '#ff5d8f', '#fff5e1'];
+    const shapes = ['circle', 'rect', 'heart', 'star'];
+
+    for (let i = 0; i < 80; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      const shape = shapes[Math.floor(Math.random() * shapes.length)];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = 8 + Math.random() * 10;
+
+      if (shape === 'circle') {
+        c.style.borderRadius = '50%';
+        c.style.background = color;
+      } else if (shape === 'rect') {
+        c.style.background = color;
+        c.style.borderRadius = '2px';
+      } else if (shape === 'heart') {
+        c.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 20 20"><path d="M10 17 C10 17 3 12 3 7 C3 4 5 2 7.5 2 C9 2 10 3 10 4 C10 3 11 2 12.5 2 C15 2 17 4 17 7 C17 12 10 17 10 17 Z" fill="${color}"/></svg>`;
+        c.style.background = 'transparent';
+        c.style.width = c.style.height = size + 'px';
+      } else {
+        c.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 20 20"><path d="M10 1 L12 7 L18 8 L13 12 L15 18 L10 14 L5 18 L7 12 L2 8 L8 7 Z" fill="${color}"/></svg>`;
+        c.style.background = 'transparent';
+        c.style.width = c.style.height = size + 'px';
+      }
+
+      if (shape === 'circle' || shape === 'rect') {
+        c.style.width = size + 'px';
+        c.style.height = size + 'px';
+      }
+
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.top = -10 + 'vh';
+      const dur = 2.5 + Math.random() * 2.5;
+      const delay = Math.random() * 0.8;
+      c.style.animation = `confettiFall ${dur}s ${delay}s ease-in forwards`;
+      container.appendChild(c);
+      setTimeout(() => c.remove(), (dur + delay) * 1000 + 200);
+    }
+  }
+
+  // ========================================
+  // クリック時のキラキラエフェクト
+  // ========================================
+  function spawnSparkles(x, y) {
+    const symbols = ['✦', '✧', '✨', '⋆', '♡'];
+    const colors = ['#ff8fab', '#ffd6a5', '#cdb4db', '#ff5d8f'];
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      s.style.color = colors[Math.floor(Math.random() * colors.length)];
+      s.style.left = x + 'px';
+      s.style.top = y + 'px';
+      s.style.fontSize = (12 + Math.random() * 14) + 'px';
+      s.style.setProperty('--tx', (Math.random() * 80 - 40) + 'px');
+      s.style.setProperty('--ty', (Math.random() * 80 - 40) + 'px');
+      s.style.zIndex = '999';
+      s.style.position = 'fixed';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1500);
+    }
+  }
+
+
+const makeupData={
+'キュート':`<div class="result-desc"><h2>💄キュート</h2><h3>🌸ベースメイク</h3><ul><li>ツヤ肌</li><li>透明感重視</li><li>厚塗りしすぎない</li></ul><h3>👀アイメイク</h3><ul><li>丸目を意識</li><li>涙袋を自然に作る</li><li>ブラウン系アイライン</li></ul><h3>🍑チーク</h3><ul><li>頬の中央に丸く入れる</li><li>血色感を出す</li></ul><h3>💋リップ</h3><ul><li>ツヤ系</li><li>ぷっくり見せる</li><li>グロスも◎</li></ul><h3>✏️眉毛</h3><ul><li>やや短め</li><li>緩やかなアーチ</li></ul><h3>🎨おすすめカラー</h3><ul><li>ピンク</li><li>コーラル</li><li>ピーチ</li></ul><h3>⚠️NGメイク</h3><ul><li>濃いシェーディング</li><li>マット肌</li><li>切れ長アイメイク</li><li>ダークカラーリップ</li></ul></div>`,
+'アクティブキュート':`<div class="result-desc"><h2>💄アクティブキュート</h2><h3>🌸ベースメイク</h3><ul><li>ツヤ肌</li><li>血色感をしっかり出す</li></ul><h3>👀アイメイク</h3><ul><li>ラメを使う</li><li>束感まつ毛</li><li>華やかな目元</li></ul><h3>🍑チーク</h3><ul><li>やや広めに入れる</li><li>発色強めも似合う</li></ul><h3>💋リップ</h3><ul><li>赤リップ</li><li>オレンジリップ</li><li>ツヤ系</li></ul><h3>✏️眉毛</h3><ul><li>少し太め</li><li>ナチュラルアーチ</li></ul><h3>🎨おすすめカラー</h3><ul><li>レッド</li><li>オレンジ</li><li>コーラル</li></ul><h3>⚠️NGメイク</h3><ul><li>地味すぎるメイク</li><li>ノーチーク</li><li>ベージュだけのメイク</li><li>薄すぎるリップ</li></ul></div>`,
+'フレッシュ':`<div class="result-desc"><h2>💄フレッシュ</h2><h3>🌸ベースメイク</h3><ul><li>素肌感</li><li>ナチュラルなツヤ</li></ul><h3>👀アイメイク</h3><ul><li>薄めのアイシャドウ</li><li>細めアイライン</li><li>自然なまつ毛</li></ul><h3>🍑チーク</h3><ul><li>薄め</li><li>頬の外側寄り</li></ul><h3>💋リップ</h3><ul><li>ナチュラルカラー</li><li>ツヤ系</li></ul><h3>✏️眉毛</h3><ul><li>平行眉</li><li>ナチュラル</li></ul><h3>🎨おすすめカラー</h3><ul><li>コーラル</li><li>オレンジベージュ</li><li>ライトブラウン</li></ul><h3>⚠️NGメイク</h3><ul><li>盛りすぎメイク</li><li>囲み目</li><li>真っ赤リップ</li><li>厚塗りベース</li></ul></div>`,
+'クールカジュアル':`<div class="result-desc"><h2>💄クールカジュアル</h2><h3>🌸ベースメイク</h3><ul><li>セミマット肌</li><li>すっきりした質感</li></ul><h3>👀アイメイク</h3><ul><li>横幅を強調</li><li>切れ長を意識</li><li>ブラウン系</li></ul><h3>🍑チーク</h3><ul><li>控えめ</li><li>外側に入れる</li></ul><h3>💋リップ</h3><ul><li>マット系</li><li>ブラウン系</li></ul><h3>✏️眉毛</h3><ul><li>平行眉</li><li>シャープな形</li></ul><h3>🎨おすすめカラー</h3><ul><li>カーキ</li><li>ブラウン</li><li>グレージュ</li></ul><h3>⚠️NGメイク</h3><ul><li>甘すぎるピンクメイク</li><li>うるうるリップ</li><li>丸目強調</li><li>姫系メイク</li></ul></div>`,
+'フェミニン':`<div class="result-desc"><h2>💄フェミニン</h2><h3>🌸ベースメイク</h3><ul><li>ツヤ肌</li><li>しっとりした質感</li></ul><h3>👀アイメイク</h3><ul><li>丸みを意識</li><li>グラデーション</li><li>長めまつ毛</li></ul><h3>🍑チーク</h3><ul><li>丸く入れる</li><li>血色感重視</li></ul><h3>💋リップ</h3><ul><li>ツヤリップ</li><li>ぷっくり見せる</li></ul><h3>✏️眉毛</h3><ul><li>アーチ眉</li><li>柔らかい印象</li></ul><h3>🎨おすすめカラー</h3><ul><li>ローズ</li><li>ピンクベージュ</li><li>モーヴピンク</li></ul><h3>⚠️NGメイク</h3><ul><li>ボーイッシュメイク</li><li>ノーチーク</li><li>直線的な眉</li><li>マットすぎる肌</li></ul></div>`,
+'ソフトエレガント':`<div class="result-desc"><h2>💄ソフトエレガント</h2><h3>🌸ベースメイク</h3><ul><li>ナチュラルツヤ肌</li><li>上品な質感</li></ul><h3>👀アイメイク</h3><ul><li>繊細なグラデーション</li><li>控えめなラメ</li></ul><h3>🍑チーク</h3><ul><li>薄め</li><li>自然な血色感</li></ul><h3>💋リップ</h3><ul><li>上品なツヤ</li><li>自然な発色</li></ul><h3>✏️眉毛</h3><ul><li>柔らかなアーチ眉</li><li>細め〜普通</li></ul><h3>🎨おすすめカラー</h3><ul><li>ローズベージュ</li><li>ベージュ</li><li>モーヴ</li></ul><h3>⚠️NGメイク</h3><ul><li>派手カラー</li><li>大粒ラメ</li><li>真っ赤リップ</li><li>盛りすぎメイク</li></ul></div>`,
+'エレガント':`<div class="result-desc"><h2>💄エレガント</h2><h3>🌸ベースメイク</h3><ul><li>セミマット〜ツヤ</li><li>立体感を意識</li></ul><h3>👀アイメイク</h3><ul><li>陰影をつける</li><li>長めアイライン</li></ul><h3>🍑チーク</h3><ul><li>骨格に沿って入れる</li></ul><h3>💋リップ</h3><ul><li>存在感のあるカラー</li><li>深みカラー</li></ul><h3>✏️眉毛</h3><ul><li>しっかりめ</li><li>やや長め</li></ul><h3>🎨おすすめカラー</h3><ul><li>バーガンディ</li><li>ボルドー</li><li>ブラウンレッド</li></ul><h3>⚠️NGメイク</h3><ul><li>薄すぎるメイク</li><li>子供っぽいピンク</li><li>ナチュラルすぎるメイク</li><li>カジュアルすぎるメイク</li></ul></div>`,
+'クール':`<div class="result-desc"><h2>💄クール</h2><h3>🌸ベースメイク</h3><ul><li>セミマット肌</li><li>シャープな印象</li></ul><h3>👀アイメイク</h3><ul><li>切れ長を強調</li><li>スモーキーメイクも◎</li></ul><h3>🍑チーク</h3><ul><li>控えめ</li><li>頬骨に沿って入れる</li></ul><h3>💋リップ</h3><ul><li>マット系</li><li>深みカラー</li></ul><h3>✏️眉毛</h3><ul><li>シャープ眉</li><li>ストレート眉</li></ul><h3>🎨おすすめカラー</h3><ul><li>グレージュ</li><li>モーヴ</li><li>ボルドー</li></ul><h3>⚠️NGメイク</h3><ul><li>丸目強調</li><li>涙袋強調</li><li>白みピンク</li><li>甘すぎるメイク</li></ul></div>`
+};
+
+
+function showMakeupPage(){
+ const type=document.getElementById('resultName').textContent;
+ document.getElementById('resultScreen').classList.remove('active');
+ document.getElementById('makeupScreen').classList.add('active');
+ document.getElementById('makeupContent').innerHTML=makeupData[type]||'';
+}
+function backToResult(){
+ document.getElementById('makeupScreen').classList.remove('active');
+ document.getElementById('resultScreen').classList.add('active');
+}
+
+</script>
+</body>
+</html>
